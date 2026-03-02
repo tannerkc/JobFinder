@@ -88,7 +88,7 @@ export function SuggestionPanel({ jobId }: { jobId: string }) {
       {isError && !isPending && (
         <div className="flex items-center gap-2 text-sm text-destructive">
           <AlertCircle className="h-4 w-4" />
-          Failed to generate suggestions. Is Ollama running?
+          Failed to generate suggestions. Check your Groq API key and network connection.
         </div>
       )}
 

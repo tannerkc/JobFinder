@@ -5,8 +5,9 @@ from pathlib import Path
 class Settings(BaseSettings):
     database_path: str = "/app/data/jobfinder.db"
     resume_dir: str = "/app/data/resumes"
-    ollama_base_url: str = "http://ollama:11434"
-    ollama_model: str = "llama3.2:3b"
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "llama-3.3-70b-versatile"
     embedding_model: str = "all-MiniLM-L6-v2"
     app_host: str = "0.0.0.0"
     app_port: int = 8080

@@ -30,11 +30,11 @@ export default function SettingsPage() {
         <div className="rounded-lg border bg-card p-6">
           <h3 className="font-semibold mb-4">About</h3>
           <p className="text-sm text-muted-foreground">
-            JobFinder is a local-first job monitoring application that scrapes job listings,
-            matches them against your resume, and provides improvement suggestions via a local LLM.
+            JobFinder is a job monitoring application that scrapes job listings,
+            matches them against your resume, and provides AI-powered improvement suggestions via Groq.
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            All data stays on your machine. No external API keys or cloud services required.
+            All data stays on your machine. A free Groq API key is required for AI suggestions.
           </p>
         </div>
       </div>

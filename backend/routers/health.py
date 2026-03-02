@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.get("/health")
 async def health_check():
-    checks = {"database": False, "ollama": False}
+    checks = {"database": False, "groq": False}
     counts = {"jobs": 0, "resumes": 0, "search_configs": 0}
 
     # Check database
@@ -26,12 +26,16 @@ async def health_check():
     except Exception:
         pass
 
-    # Check Ollama
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get(f"{settings.ollama_base_url}/api/tags")
-            checks["ollama"] = resp.status_code == 200
-    except Exception:
-        pass
+    # Check Groq
+    if settings.groq_api_key:
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.get(
+                    f"{settings.groq_base_url}/models",
+                    headers={"Authorization": f"Bearer {settings.groq_api_key}"},
+                )
+                checks["groq"] = resp.status_code == 200
+        except Exception:
+            pass
 
     return ApiResponse.ok(data={"status": "healthy", "checks": checks, "counts": counts})
