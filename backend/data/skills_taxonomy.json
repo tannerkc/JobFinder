@@ -1,0 +1,45 @@
+{
+  "programming_languages": [
+    "Python", "JavaScript", "TypeScript", "Java", "C#", "C++", "C",
+    "Go", "Rust", "Ruby", "PHP", "Swift", "Kotlin", "Scala", "R",
+    "Perl", "Haskell", "Elixir", "Clojure", "Dart", "Lua", "MATLAB",
+    "SQL", "HTML", "CSS", "Bash", "Shell", "PowerShell"
+  ],
+  "frameworks": [
+    "React", "Angular", "Vue", "Next.js", "Nuxt", "Svelte", "Django",
+    "Flask", "FastAPI", "Spring", "Express", "NestJS", "Rails",
+    "Laravel", "ASP.NET", ".NET", "Node.js", "Deno", "Remix",
+    "Gatsby", "TailwindCSS", "Tailwind", "Bootstrap", "Material UI"
+  ],
+  "databases": [
+    "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Oracle",
+    "SQL Server", "DynamoDB", "Cassandra", "Elasticsearch", "Neo4j",
+    "Firebase", "Supabase", "CockroachDB", "MariaDB", "InfluxDB"
+  ],
+  "cloud_devops": [
+    "AWS", "Azure", "GCP", "Google Cloud", "Docker", "Kubernetes",
+    "Terraform", "Ansible", "Jenkins", "GitLab CI", "GitHub Actions",
+    "CircleCI", "Heroku", "Vercel", "Netlify", "Cloudflare",
+    "Lambda", "EC2", "S3", "ECS", "EKS", "CloudFormation",
+    "Nginx", "Apache", "Linux", "CI/CD"
+  ],
+  "data_ml": [
+    "Machine Learning", "Deep Learning", "NLP", "Computer Vision",
+    "TensorFlow", "PyTorch", "scikit-learn", "Pandas", "NumPy",
+    "Spark", "Hadoop", "Kafka", "Airflow", "dbt", "Snowflake",
+    "Databricks", "Tableau", "Power BI", "Data Engineering",
+    "ETL", "Data Pipeline", "Feature Engineering", "MLOps"
+  ],
+  "tools_practices": [
+    "Git", "GitHub", "GitLab", "Bitbucket", "Jira", "Confluence",
+    "Slack", "REST", "GraphQL", "gRPC", "WebSocket", "OAuth",
+    "JWT", "API", "Microservices", "Monorepo", "Agile", "Scrum",
+    "Kanban", "TDD", "BDD", "Unit Testing", "Integration Testing",
+    "Figma", "Storybook", "Webpack", "Vite", "npm", "yarn"
+  ],
+  "soft_skills": [
+    "Leadership", "Communication", "Problem Solving", "Teamwork",
+    "Mentoring", "Project Management", "Time Management",
+    "Critical Thinking", "Collaboration", "Presentation"
+  ]
+}

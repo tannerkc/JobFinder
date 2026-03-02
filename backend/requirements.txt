@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+aiosqlite==0.20.0
+httpx==0.28.1
+python-multipart==0.0.20
+python-jobspy==1.1.75
+pdfplumber==0.11.4
+docx2txt==0.8
+spacy==3.8.3
+sentence-transformers==3.3.1
+scikit-learn==1.6.1
+apscheduler==3.10.4
