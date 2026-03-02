@@ -42,8 +42,8 @@ async def generate_suggestions(
     model = model or settings.groq_model
 
     user_prompt = USER_PROMPT_TEMPLATE.format(
-        resume_text=resume_text[:3000],
-        job_description=job_description[:2000],
+        resume_text=(resume_text or "")[:3000],
+        job_description=(job_description or "")[:2000],
     )
 
     timeout = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)

@@ -26,10 +26,6 @@ COPY backend/ ./backend/
 # Copy built frontend
 COPY --from=frontend-build /build/dist ./frontend/dist
 
-# Copy scripts
-COPY scripts/ ./scripts/
-RUN chmod +x ./scripts/*.sh
-
 # Create data directories
 RUN mkdir -p /app/data/resumes
 
