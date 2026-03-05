@@ -6,17 +6,19 @@ interface SearchConfigFormProps {
   onSubmit: (data: SearchConfigCreate) => void
   isLoading: boolean
   onCancel: () => void
+  initialData?: Partial<SearchConfigCreate>
 }
 
-export function SearchConfigForm({ onSubmit, isLoading, onCancel }: SearchConfigFormProps) {
+export function SearchConfigForm({ onSubmit, isLoading, onCancel, initialData }: SearchConfigFormProps) {
   const [form, setForm] = useState<SearchConfigCreate>({
     name: '',
     search_term: '',
     location: '',
     sites: 'indeed,linkedin',
-    results_wanted: 25,
-    hours_old: 72,
+    results_wanted: 120,
+    hours_old: 500,
     is_remote: false,
+    ...initialData,
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -65,6 +67,21 @@ export function SearchConfigForm({ onSubmit, isLoading, onCancel }: SearchConfig
           />
         </div>
         <div>
+          <label className="block text-sm font-medium mb-1">Experience Level</label>
+          <select
+            value={form.experience_level ?? ''}
+            onChange={(e) => update('experience_level', e.target.value || undefined)}
+            className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="">Any Level</option>
+            <option value="entry level">Entry Level</option>
+            <option value="mid level">Mid Level</option>
+            <option value="senior">Senior</option>
+            <option value="executive">Executive</option>
+            <option value="internship">Internship</option>
+          </select>
+        </div>
+        <div>
           <label className="block text-sm font-medium mb-1">Sites</label>
           <input
             value={form.sites}
@@ -78,7 +95,6 @@ export function SearchConfigForm({ onSubmit, isLoading, onCancel }: SearchConfig
           <input
             type="number"
             min={1}
-            max={100}
             value={form.results_wanted}
             onChange={(e) => update('results_wanted', Number(e.target.value))}
             className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
@@ -119,7 +135,7 @@ export function SearchConfigForm({ onSubmit, isLoading, onCancel }: SearchConfig
           disabled={isLoading || !form.name || !form.search_term}
           className="rounded-md h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
-          {isLoading ? 'Creating...' : 'Create'}
+          {isLoading ? (initialData ? 'Updating...' : 'Creating...') : (initialData ? 'Update' : 'Create')}
         </button>
       </div>
     </form>

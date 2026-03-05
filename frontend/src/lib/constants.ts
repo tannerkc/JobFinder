@@ -6,6 +6,9 @@ export const ROUTES = {
   RESUME: '/resume',
   ANALYTICS: '/analytics',
   SETTINGS: '/settings',
+  PIPELINE: '/pipeline',
+  CONTACTS: '/contacts',
+  SKILLS_GAP: '/skills-gap',
 } as const
 
 export const JOB_STATUSES = ['new', 'seen', 'applied', 'saved', 'hidden'] as const
@@ -64,3 +67,48 @@ export const US_STATES = [
 ] as const
 
 export const JOB_SOURCES = ['indeed', 'linkedin', 'glassdoor', 'zip_recruiter'] as const
+
+export const PIPELINE_STAGES = [
+  'applied', 'phone_screen', 'technical_interview',
+  'onsite', 'offer', 'rejected', 'accepted', 'withdrawn',
+] as const
+
+export const PIPELINE_STAGE_LABELS: Record<string, string> = {
+  applied: 'Applied',
+  phone_screen: 'Phone Screen',
+  technical_interview: 'Technical Interview',
+  onsite: 'Onsite',
+  offer: 'Offer',
+  rejected: 'Rejected',
+  accepted: 'Accepted',
+  withdrawn: 'Withdrawn',
+}
+
+export const PIPELINE_STAGE_COLORS: Record<string, string> = {
+  applied: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+  phone_screen: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300',
+  technical_interview: 'bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-300',
+  onsite: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300',
+  offer: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300',
+  rejected: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+  accepted: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+  withdrawn: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
+}
+
+export const RELATIONSHIP_TYPES = [
+  { value: 'recruiter', label: 'Recruiter' },
+  { value: 'hiring_manager', label: 'Hiring Manager' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'colleague', label: 'Colleague' },
+  { value: 'alumni', label: 'Alumni' },
+] as const
+
+export const INTERACTION_TYPES = [
+  { value: 'outreach_sent', label: 'Outreach Sent' },
+  { value: 'replied', label: 'Replied' },
+  { value: 'call_scheduled', label: 'Call Scheduled' },
+  { value: 'call_completed', label: 'Call Completed' },
+  { value: 'referral_obtained', label: 'Referral Obtained' },
+  { value: 'follow_up', label: 'Follow Up' },
+  { value: 'other', label: 'Other' },
+] as const

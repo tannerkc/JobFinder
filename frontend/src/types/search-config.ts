@@ -15,6 +15,7 @@ export interface SearchConfig {
   last_scan_at: string | null
   created_at: string
   updated_at: string
+  experience_level?: string | null
 }
 
 export interface SearchConfigCreate {
@@ -28,6 +29,7 @@ export interface SearchConfigCreate {
   sites?: string
   results_wanted?: number
   hours_old?: number
+  experience_level?: string
 }
 
 export interface ScanResult {

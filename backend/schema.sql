@@ -1,3 +1,11 @@
+CREATE TABLE IF NOT EXISTS profiles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT '#6366f1',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS search_configs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -8,13 +16,15 @@ CREATE TABLE IF NOT EXISTS search_configs (
     job_type TEXT,
     is_remote INTEGER DEFAULT 0,
     sites TEXT DEFAULT 'indeed,linkedin',
-    results_wanted INTEGER DEFAULT 25,
-    hours_old INTEGER DEFAULT 72,
+    results_wanted INTEGER DEFAULT 120,
+    hours_old INTEGER DEFAULT 500,
     is_active INTEGER DEFAULT 1,
     schedule_interval_hours REAL DEFAULT 0,
     last_scan_at TEXT,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    profile_id INTEGER REFERENCES profiles(id),
+    experience_level TEXT
 );
 
 CREATE TABLE IF NOT EXISTS jobs (
@@ -38,7 +48,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     status TEXT DEFAULT 'new',
     is_bookmarked INTEGER DEFAULT 0,
     search_config_id INTEGER REFERENCES search_configs(id),
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    profile_id INTEGER REFERENCES profiles(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
@@ -67,7 +78,8 @@ CREATE TABLE IF NOT EXISTS resumes (
     parsed_email TEXT,
     parsed_phone TEXT,
     is_active INTEGER DEFAULT 1,
-    uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
+    uploaded_at TEXT NOT NULL DEFAULT (datetime('now')),
+    profile_id INTEGER REFERENCES profiles(id)
 );
 
 CREATE TABLE IF NOT EXISTS embeddings (
@@ -111,3 +123,62 @@ CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+-- Application Timeline
+CREATE TABLE IF NOT EXISTS application_stages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    stage TEXT NOT NULL,
+    entered_at TEXT NOT NULL DEFAULT (datetime('now')),
+    exited_at TEXT,
+    contact_name TEXT,
+    contact_email TEXT,
+    contact_title TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_app_stages_job ON application_stages(job_id);
+CREATE INDEX IF NOT EXISTS idx_app_stages_stage ON application_stages(stage);
+
+-- Networking Tracker
+CREATE TABLE IF NOT EXISTS contacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    title TEXT,
+    company TEXT NOT NULL,
+    email TEXT,
+    linkedin_url TEXT,
+    relationship TEXT DEFAULT 'colleague',
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_contacts_company ON contacts(company);
+
+CREATE TABLE IF NOT EXISTS contact_interactions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contact_id INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+    interaction_type TEXT NOT NULL,
+    occurred_at TEXT NOT NULL DEFAULT (datetime('now')),
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_interactions_contact ON contact_interactions(contact_id);
+
+CREATE TABLE IF NOT EXISTS job_contacts (
+    job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    contact_id INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+    PRIMARY KEY (job_id, contact_id)
+);
+
+-- Skills Gap Analysis
+CREATE TABLE IF NOT EXISTS job_skills (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    skill TEXT NOT NULL,
+    category TEXT,
+    extracted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(job_id, skill)
+);
+CREATE INDEX IF NOT EXISTS idx_job_skills_skill ON job_skills(skill);
+CREATE INDEX IF NOT EXISTS idx_job_skills_job ON job_skills(job_id);

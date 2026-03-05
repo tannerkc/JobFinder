@@ -5,6 +5,7 @@ import { formatDate, formatSalary } from '@/lib/utils'
 import { JobStatusBadge } from './job-status-badge'
 import { MatchScoreBadge } from './match-score-badge'
 import { useToggleBookmark } from '@/hooks/use-jobs'
+import { CompanyContactsBadge } from '@/components/contacts/company-contacts-badge'
 import type { Job } from '@/types/job'
 
 export function JobCard({ job }: { job: Job }) {
@@ -25,6 +26,9 @@ export function JobCard({ job }: { job: Job }) {
             </Link>
             <JobStatusBadge status={job.status} />
             <MatchScoreBadge score={job.match_score} />
+            {job.contact_count != null && job.contact_count > 0 && (
+              <CompanyContactsBadge count={job.contact_count} />
+            )}
           </div>
 
           <div className="mt-1.5 flex items-center gap-4 text-sm text-muted-foreground flex-wrap">

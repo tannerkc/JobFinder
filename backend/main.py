@@ -11,6 +11,7 @@ from backend.models.response import ApiResponse
 from backend.routers import (
     health, jobs, search_configs, scans,
     resumes, matches, suggestions, analytics, settings, export,
+    timeline, profiles, contacts, skills_gap,
 )
 from backend.services.scheduler_service import start_scheduler, stop_scheduler
 from backend.utils.exceptions import AppError
@@ -50,6 +51,10 @@ app.include_router(suggestions.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 app.include_router(export.router, prefix="/api")
+app.include_router(timeline.router, prefix="/api")
+app.include_router(profiles.router, prefix="/api")
+app.include_router(contacts.router, prefix="/api")
+app.include_router(skills_gap.router, prefix="/api")
 
 # Serve React SPA
 if FRONTEND_DIR.exists():

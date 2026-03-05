@@ -1,7 +1,7 @@
 import asyncio
 from pathlib import Path
 
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile, File, Query
 
 from backend.config import settings
 from backend.database import get_db
@@ -14,7 +14,7 @@ router = APIRouter()
 
 
 @router.post("/resumes/upload")
-async def upload_resume(file: UploadFile = File(...)):
+async def upload_resume(file: UploadFile = File(...), profile_id: int | None = Query(None)):
     filename = file.filename or "resume"
     if filename.lower().endswith(".pdf"):
         file_type = "pdf"
@@ -39,6 +39,7 @@ async def upload_resume(file: UploadFile = File(...)):
 
     parsed["filename"] = filename
     parsed["file_type"] = file_type
+    parsed["profile_id"] = profile_id
 
     async with get_db() as db:
         resume = await resumes_repo.create(db, parsed)
@@ -47,23 +48,32 @@ async def upload_resume(file: UploadFile = File(...)):
 
 
 @router.get("/resumes")
-async def list_resumes():
+async def list_resumes(profile_id: int | None = Query(None)):
     async with get_db() as db:
-        resumes = await resumes_repo.get_all(db)
+        resumes = await resumes_repo.get_all(db, profile_id=profile_id)
     return ApiResponse.ok(data=resumes)
 
 
 @router.get("/resumes/active")
-async def get_active_resume():
+async def get_active_resume(profile_id: int | None = Query(None)):
     async with get_db() as db:
-        resume = await resumes_repo.get_active(db)
+        resume = await resumes_repo.get_active(db, profile_id=profile_id)
     return ApiResponse.ok(data=resume)
 
 
 @router.patch("/resumes/{resume_id}/activate")
-async def activate_resume(resume_id: int):
+async def activate_resume(resume_id: int, profile_id: int | None = Query(None)):
     async with get_db() as db:
-        resume = await resumes_repo.activate(db, resume_id)
+        resume = await resumes_repo.activate(db, resume_id, profile_id=profile_id)
+        if not resume:
+            raise NotFoundError("Resume", resume_id)
+    return ApiResponse.ok(data=resume)
+
+
+@router.patch("/resumes/{resume_id}/move")
+async def move_resume(resume_id: int, target_profile_id: int = Query(...)):
+    async with get_db() as db:
+        resume = await resumes_repo.move_to_profile(db, resume_id, target_profile_id)
         if not resume:
             raise NotFoundError("Resume", resume_id)
     return ApiResponse.ok(data=resume)

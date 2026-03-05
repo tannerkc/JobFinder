@@ -9,4 +9,5 @@ export interface Resume {
   parsed_phone: string | null
   is_active: boolean
   uploaded_at: string
+  profile_id: number | null
 }

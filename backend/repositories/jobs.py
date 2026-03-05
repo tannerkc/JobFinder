@@ -12,8 +12,9 @@ async def insert_job(db: aiosqlite.Connection, job: dict) -> bool:
             """INSERT INTO jobs
             (id, title, company, company_url, job_url, location_city, location_state,
              location_country, is_remote, description, job_type, salary_min, salary_max,
-             salary_currency, date_posted, date_scraped, source, search_config_id, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+             salary_currency, date_posted, date_scraped, source, search_config_id, created_at,
+             profile_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             [
                 job["id"], job["title"], job["company"], job.get("company_url"),
                 job["job_url"], job.get("location_city"), job.get("location_state"),
@@ -23,6 +24,7 @@ async def insert_job(db: aiosqlite.Connection, job: dict) -> bool:
                 job.get("salary_currency", "USD"), job.get("date_posted"),
                 job["date_scraped"], job["source"], job.get("search_config_id"),
                 datetime.now(timezone.utc).isoformat(),
+                job.get("profile_id"),
             ],
         )
         return True
@@ -55,6 +57,7 @@ async def get_jobs(
     sort_by: str = "date_scraped",
     sort_order: str = "desc",
     search_config_id: int | None = None,
+    profile_id: int | None = None,
 ) -> tuple[list[dict], int]:
     """Get paginated, filtered job listings."""
     conditions = []
@@ -84,6 +87,9 @@ async def get_jobs(
     if search_config_id:
         conditions.append("j.search_config_id = ?")
         params.append(search_config_id)
+    if profile_id is not None:
+        conditions.append("j.profile_id = ?")
+        params.append(profile_id)
 
     where = " AND ".join(conditions) if conditions else "1=1"
 
@@ -193,23 +199,37 @@ async def delete_note(db: aiosqlite.Connection, note_id: int) -> bool:
     return cursor.rowcount > 0
 
 
-async def get_stats(db: aiosqlite.Connection) -> dict:
+async def delete_orphaned(db: aiosqlite.Connection) -> int:
+    """Delete jobs with no linked search config, skipping bookmarked ones."""
+    cursor = await db.execute(
+        "DELETE FROM jobs WHERE search_config_id IS NULL AND is_bookmarked = 0"
+    )
+    await db.commit()
+    return cursor.rowcount
+
+
+async def get_stats(db: aiosqlite.Connection, profile_id: int | None = None) -> dict:
     """Get job statistics for analytics."""
+    where = "WHERE profile_id = ?" if profile_id is not None else ""
+    params = [profile_id] if profile_id is not None else []
+
     stats = {}
-    cursor = await db.execute("SELECT COUNT(*) FROM jobs")
+    cursor = await db.execute(f"SELECT COUNT(*) FROM jobs {where}", params)
     stats["total"] = (await cursor.fetchone())[0]
 
     cursor = await db.execute(
-        "SELECT status, COUNT(*) as count FROM jobs GROUP BY status"
+        f"SELECT status, COUNT(*) as count FROM jobs {where} GROUP BY status", params
     )
     stats["by_status"] = {row["status"]: row["count"] for row in await cursor.fetchall()}
 
     cursor = await db.execute(
-        "SELECT source, COUNT(*) as count FROM jobs GROUP BY source"
+        f"SELECT source, COUNT(*) as count FROM jobs {where} GROUP BY source", params
     )
     stats["by_source"] = {row["source"]: row["count"] for row in await cursor.fetchall()}
 
-    cursor = await db.execute("SELECT COUNT(*) FROM jobs WHERE status = 'new'")
+    new_where = "WHERE profile_id = ? AND status = 'new'" if profile_id is not None else "WHERE status = 'new'"
+    new_params = [profile_id] if profile_id is not None else []
+    cursor = await db.execute(f"SELECT COUNT(*) FROM jobs {new_where}", new_params)
     stats["new_count"] = (await cursor.fetchone())[0]
 
     return stats

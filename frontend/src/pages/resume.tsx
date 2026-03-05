@@ -1,9 +1,10 @@
-import { useCallback } from 'react'
-import { Upload, FileText, Trash2, Check } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Upload, FileText, Trash2, Check, ArrowRightLeft } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ListSkeleton } from '@/components/shared/loading-skeleton'
-import { useResumes, useUploadResume, useActivateResume, useDeleteResume } from '@/hooks/use-resumes'
+import { useResumes, useUploadResume, useActivateResume, useDeleteResume, useMoveResume } from '@/hooks/use-resumes'
+import { useProfileStore } from '@/stores/profile-store'
 import { formatDate } from '@/lib/utils'
 
 export default function ResumePage() {
@@ -11,8 +12,25 @@ export default function ResumePage() {
   const upload = useUploadResume()
   const activate = useActivateResume()
   const deleteResume = useDeleteResume()
+  const moveResume = useMoveResume()
+  const profiles = useProfileStore((s) => s.profiles)
+  const activeProfileId = useProfileStore((s) => s.activeProfileId)
+  const [movingId, setMovingId] = useState<number | null>(null)
+  const [moveTarget, setMoveTarget] = useState<number | undefined>()
 
   const resumes = data?.data || []
+  const otherProfiles = profiles.filter((p) => p.id !== activeProfileId)
+
+  function startMove(resumeId: number) {
+    setMovingId(resumeId)
+    setMoveTarget(otherProfiles[0]?.id)
+  }
+
+  function confirmMove() {
+    if (movingId == null || moveTarget == null) return
+    moveResume.mutate({ id: movingId, targetProfileId: moveTarget })
+    setMovingId(null)
+  }
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -91,20 +109,58 @@ export default function ResumePage() {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {!resume.is_active && (
-                      <button
-                        onClick={() => activate.mutate(resume.id)}
-                        className="rounded-md h-8 px-3 text-xs border border-input hover:bg-accent"
-                      >
-                        Set Active
-                      </button>
+                    {movingId === resume.id ? (
+                      <>
+                        <select
+                          value={moveTarget}
+                          onChange={(e) => setMoveTarget(Number(e.target.value))}
+                          className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                        >
+                          {otherProfiles.map((p) => (
+                            <option key={p.id} value={p.id}>{p.name}</option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={confirmMove}
+                          disabled={moveResume.isPending}
+                          className="rounded-md h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                        >
+                          Move
+                        </button>
+                        <button
+                          onClick={() => setMovingId(null)}
+                          className="rounded-md h-8 px-3 text-xs border border-input hover:bg-accent"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {!resume.is_active && (
+                          <button
+                            onClick={() => activate.mutate(resume.id)}
+                            className="rounded-md h-8 px-3 text-xs border border-input hover:bg-accent"
+                          >
+                            Set Active
+                          </button>
+                        )}
+                        {otherProfiles.length > 0 && (
+                          <button
+                            onClick={() => startMove(resume.id)}
+                            className="p-2 rounded-md hover:bg-accent text-muted-foreground"
+                            title="Move to another profile"
+                          >
+                            <ArrowRightLeft className="h-4 w-4" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => deleteResume.mutate(resume.id)}
+                          className="p-2 rounded-md hover:bg-destructive/10 text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </>
                     )}
-                    <button
-                      onClick={() => deleteResume.mutate(resume.id)}
-                      className="p-2 rounded-md hover:bg-destructive/10 text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
                   </div>
                 </div>
 

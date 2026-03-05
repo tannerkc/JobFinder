@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from backend.database import get_db
 from backend.models.job import (
@@ -6,6 +6,8 @@ from backend.models.job import (
 )
 from backend.models.response import ApiResponse, PaginationMeta
 from backend.repositories import jobs as jobs_repo
+from backend.repositories import timeline as timeline_repo
+from backend.repositories import contacts as contacts_repo
 from backend.utils.exceptions import NotFoundError
 
 router = APIRouter()
@@ -26,6 +28,7 @@ async def list_jobs(
     sort_by: str = "date_scraped",
     sort_order: str = "desc",
     search_config_id: int | None = None,
+    profile_id: int | None = Query(None),
 ):
     async with get_db() as db:
         rows, total = await jobs_repo.get_jobs(
@@ -34,12 +37,20 @@ async def list_jobs(
             bookmarked=bookmarked, min_match_score=min_match_score,
             sort_by=sort_by, sort_order=sort_order,
             search_config_id=search_config_id,
+            profile_id=profile_id,
         )
     total_pages = (total + per_page - 1) // per_page if total > 0 else 1
     return ApiResponse.ok(
         data=rows,
         meta=PaginationMeta(page=page, per_page=per_page, total=total, total_pages=total_pages),
     )
+
+
+@router.delete("/jobs/orphaned")
+async def delete_orphaned_jobs():
+    async with get_db() as db:
+        count = await jobs_repo.delete_orphaned(db)
+    return ApiResponse.ok(data={"deleted": count})
 
 
 @router.get("/jobs/{job_id}")
@@ -50,6 +61,10 @@ async def get_job(job_id: str):
             raise NotFoundError("Job", job_id)
         notes = await jobs_repo.get_notes(db, job_id)
         job["notes"] = notes
+        job["timeline"] = await timeline_repo.get_timeline(db, job_id)
+        job_contacts = await contacts_repo.get_contacts_for_job(db, job_id)
+        job["contacts"] = job_contacts
+        job["contact_count"] = len(job_contacts)
     return ApiResponse.ok(data=job)
 
 

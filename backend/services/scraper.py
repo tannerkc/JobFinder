@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import datetime, timezone
 
 from jobspy import scrape_jobs
@@ -60,9 +61,13 @@ def _scrape_single_location(config: dict, location: str | None) -> list[dict]:
     sites = [s.strip() for s in config["sites"].split(",")]
     now = datetime.now(timezone.utc).isoformat()
 
+    search_term = config["search_term"]
+    if config.get("experience_level"):
+        search_term = f"{config['experience_level']} {search_term}"
+
     kwargs = {
         "site_name": sites,
-        "search_term": config["search_term"],
+        "search_term": search_term,
         "results_wanted": config.get("results_wanted", 25),
         "hours_old": config.get("hours_old", 72),
         "country_indeed": "USA",
@@ -82,6 +87,8 @@ def _scrape_single_location(config: dict, location: str | None) -> list[dict]:
     except Exception as e:
         logger.error(f"Scraping failed for location '{location}': {e}")
         raise
+
+    df = _filter_by_title_relevance(df, config["search_term"])
 
     jobs = []
     for _, row in df.iterrows():
@@ -114,6 +121,28 @@ def _scrape_single_location(config: dict, location: str | None) -> list[dict]:
         jobs.append(job)
 
     return jobs
+
+
+_TITLE_STOPWORDS = {"and", "the", "for", "with", "from", "this", "that"}
+
+
+def _filter_by_title_relevance(df, search_term: str):
+    """Discard rows whose title shares no significant tokens with the search term."""
+    if df.empty or "title" not in df.columns:
+        return df
+    tokens = [
+        w.lower() for w in re.split(r"\W+", search_term)
+        if len(w) >= 4 and w.lower() not in _TITLE_STOPWORDS
+    ]
+    if not tokens:
+        return df
+    mask = df["title"].str.lower().apply(
+        lambda t: any(tok in t for tok in tokens) if isinstance(t, str) else False
+    )
+    removed = (~mask).sum()
+    if removed:
+        logger.info(f"Title filter removed {removed} irrelevant jobs for '{search_term}'")
+    return df[mask]
 
 
 def _clean_field(val) -> str | None:

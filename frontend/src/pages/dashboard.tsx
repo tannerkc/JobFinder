@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, Search, FileText, BarChart3, RefreshCw, ArrowRight } from 'lucide-react'
+import { Briefcase, Search, FileText, BarChart3, RefreshCw, ArrowRight, GitBranch, Users, Target } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { ListSkeleton } from '@/components/shared/loading-skeleton'
 import { JobCard } from '@/components/jobs/job-card'
@@ -7,6 +7,9 @@ import { useJobs } from '@/hooks/use-jobs'
 import { useSearchConfigs } from '@/hooks/use-search-configs'
 import { useActiveResume } from '@/hooks/use-resumes'
 import { useTriggerAllScans } from '@/hooks/use-scans'
+import { usePipelineSummary } from '@/hooks/use-timeline'
+import { useContacts } from '@/hooks/use-contacts'
+import { useSkillsGapReport } from '@/hooks/use-skills-gap'
 
 export default function DashboardPage() {
   const { data: jobsResponse, isLoading: jobsLoading } = useJobs({
@@ -19,11 +22,18 @@ export default function DashboardPage() {
   const { data: configsResponse } = useSearchConfigs()
   const { data: resumeResponse } = useActiveResume()
   const triggerAll = useTriggerAllScans()
+  const { data: pipelineResponse } = usePipelineSummary()
+  const { data: contactsResponse } = useContacts({ page: 1, per_page: 1 })
+  const { data: gapResponse } = useSkillsGapReport()
 
   const jobs = jobsResponse?.data || []
   const totalJobs = jobsResponse?.meta?.total || 0
   const configs = configsResponse?.data || []
   const resume = resumeResponse?.data
+  const pipelineStages = pipelineResponse?.data || []
+  const totalInPipeline = pipelineStages.reduce((sum, s) => sum + s.count, 0)
+  const totalContacts = contactsResponse?.meta?.total || 0
+  const topMissingSkills = (gapResponse?.data?.skills_you_lack || []).slice(0, 3)
 
   return (
     <PageWrapper title="Dashboard" description="Overview of your job search">
@@ -51,13 +61,47 @@ export default function DashboardPage() {
           color="text-green-600 bg-green-50 dark:bg-green-950"
         />
         <StatCard
-          icon={<BarChart3 className="h-5 w-5" />}
-          label="Analytics"
-          value="View"
-          href="/analytics"
+          icon={<GitBranch className="h-5 w-5" />}
+          label="In Pipeline"
+          value={totalInPipeline}
+          href="/pipeline"
+          color="text-cyan-600 bg-cyan-50 dark:bg-cyan-950"
+        />
+        <StatCard
+          icon={<Users className="h-5 w-5" />}
+          label="Contacts"
+          value={totalContacts}
+          href="/contacts"
+          color="text-teal-600 bg-teal-50 dark:bg-teal-950"
+        />
+        <StatCard
+          icon={<Target className="h-5 w-5" />}
+          label="Skills Gap"
+          value={topMissingSkills.length > 0 ? `${topMissingSkills.length} to learn` : 'View'}
+          href="/skills-gap"
           color="text-orange-600 bg-orange-50 dark:bg-orange-950"
         />
       </div>
+
+      {/* Top missing skills callout */}
+      {topMissingSkills.length > 0 && (
+        <div className="rounded-lg border bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 p-4 mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-amber-800 dark:text-amber-300">Top Skills to Learn</h3>
+              <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
+                {topMissingSkills.map((s) => s.skill).join(', ')} — most requested skills you're missing
+              </p>
+            </div>
+            <Link
+              to="/skills-gap"
+              className="text-xs text-amber-600 hover:text-amber-800 dark:hover:text-amber-300"
+            >
+              View Full Report <ArrowRight className="h-3 w-3 inline" />
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Quick actions */}
       <div className="flex items-center gap-3 mb-6">

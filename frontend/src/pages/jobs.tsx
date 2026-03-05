@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Trash2 } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { JobFilters } from '@/components/jobs/job-filters'
 import { JobList } from '@/components/jobs/job-list'
-import { useJobs } from '@/hooks/use-jobs'
+import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { useJobs, useClearOrphanedJobs } from '@/hooks/use-jobs'
 import type { JobFilters as FilterState } from '@/types/job'
 
 function useFiltersFromURL(): [FilterState, (updates: Partial<FilterState>) => void] {
@@ -40,13 +42,26 @@ function useFiltersFromURL(): [FilterState, (updates: Partial<FilterState>) => v
 export default function JobsPage() {
   const [filters, setFilters] = useFiltersFromURL()
   const { data, isLoading } = useJobs(filters)
+  const clearOrphaned = useClearOrphanedJobs()
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
 
   const jobs = data?.data || undefined
   const totalPages = data?.meta?.total_pages || 1
   const total = data?.meta?.total || 0
 
   return (
-    <PageWrapper title="Jobs" description={`${total} job${total !== 1 ? 's' : ''} found`}>
+    <PageWrapper
+      title="Jobs"
+      description={`${total} job${total !== 1 ? 's' : ''} found`}
+      actions={
+        <button
+          onClick={() => setShowClearConfirm(true)}
+          className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 border border-input hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
+        >
+          <Trash2 className="h-4 w-4" /> Clear orphaned jobs
+        </button>
+      }
+    >
       <div className="space-y-4">
         <JobFilters filters={filters} onChange={setFilters} />
         <JobList
@@ -57,6 +72,19 @@ export default function JobsPage() {
           onPageChange={(page) => setFilters({ page })}
         />
       </div>
+
+      <ConfirmDialog
+        open={showClearConfirm}
+        title="Clear orphaned jobs"
+        description="This will delete all jobs that are no longer linked to a search config. Bookmarked jobs will be kept."
+        confirmLabel="Clear"
+        variant="destructive"
+        onConfirm={() => {
+          clearOrphaned.mutate()
+          setShowClearConfirm(false)
+        }}
+        onCancel={() => setShowClearConfirm(false)}
+      />
     </PageWrapper>
   )
 }

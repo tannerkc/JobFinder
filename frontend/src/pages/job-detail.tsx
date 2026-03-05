@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useState } from 'react'
 import {
   ArrowLeft, ExternalLink, MapPin, Building2, Calendar,
-  Bookmark, Clock, Send, Trash2,
+  Bookmark, Clock, Send, Trash2, Users,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatDate, formatSalary } from '@/lib/utils'
@@ -12,6 +12,9 @@ import { MatchScoreBadge } from '@/components/jobs/match-score-badge'
 import { SuggestionPanel } from '@/components/matches/suggestion-panel'
 import { Skeleton } from '@/components/shared/loading-skeleton'
 import { useJob, useUpdateJobStatus, useToggleBookmark, useAddNote, useDeleteNote } from '@/hooks/use-jobs'
+import { StageTimeline } from '@/components/timeline/stage-timeline'
+import { AddStageForm } from '@/components/timeline/add-stage-form'
+import { CompanyContactsBadge } from '@/components/contacts/company-contacts-badge'
 import { JOB_STATUSES } from '@/lib/constants'
 
 export default function JobDetailPage() {
@@ -146,6 +149,38 @@ export default function JobDetailPage() {
               <ScoreBar label="Embedding Similarity" score={job.embedding_similarity} weight={50} />
               <ScoreBar label="Skill Overlap" score={job.skill_overlap_score} weight={30} />
               <ScoreBar label="Keyword Match" score={job.keyword_score} weight={20} />
+            </div>
+          </div>
+        )}
+
+        {/* Application Timeline */}
+        <div className="rounded-lg border bg-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold">Application Timeline</h3>
+            {id && <AddStageForm jobId={id} />}
+          </div>
+          <StageTimeline stages={job.timeline || []} jobId={job.id} />
+        </div>
+
+        {/* Contacts */}
+        {job.contacts && job.contacts.length > 0 && (
+          <div className="rounded-lg border bg-card p-6">
+            <h3 className="font-semibold mb-3 inline-flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Contacts at {job.company}
+            </h3>
+            <div className="space-y-2">
+              {job.contacts.map((c) => (
+                <div key={c.id} className="flex items-center gap-3 rounded-md bg-muted p-2.5 text-sm">
+                  <span className="font-medium">{c.name}</span>
+                  {c.title && <span className="text-muted-foreground">{c.title}</span>}
+                  {c.email && (
+                    <a href={`mailto:${c.email}`} className="text-primary hover:underline ml-auto text-xs">
+                      {c.email}
+                    </a>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         )}

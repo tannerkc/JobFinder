@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from backend.database import get_db
 from backend.models.response import ApiResponse
@@ -30,6 +30,11 @@ async def _run_scan(config_id: int, trigger_type: str = "manual") -> dict:
         # Run CPU-bound scraping in thread pool
         jobs = await asyncio.to_thread(run_scrape, config)
 
+        # Stamp each job with the config's profile_id
+        profile_id = config.get("profile_id")
+        for job in jobs:
+            job["profile_id"] = profile_id
+
         async with get_db() as db:
             total_found, new_count = await jobs_repo.insert_jobs_batch(db, jobs)
             await scan_repo.complete(db, scan_id, total_found, new_count)
@@ -39,7 +44,7 @@ async def _run_scan(config_id: int, trigger_type: str = "manual") -> dict:
         job_ids = [j["id"] for j in jobs if j.get("description")]
         if job_ids:
             try:
-                matched = await compute_matches_for_jobs(job_ids)
+                matched = await compute_matches_for_jobs(job_ids, profile_id=config.get("profile_id"))
                 logger.info(f"Auto-computed {matched} match scores after scan")
             except Exception as e:
                 logger.warning(f"Auto-match computation failed (non-fatal): {e}")
@@ -59,9 +64,9 @@ async def trigger_scan(body: ScanTrigger):
 
 
 @router.post("/scans/trigger-all")
-async def trigger_all_scans():
+async def trigger_all_scans(profile_id: int | None = Query(None)):
     async with get_db() as db:
-        configs = await configs_repo.get_all(db)
+        configs = await configs_repo.get_all(db, profile_id=profile_id)
     active = [c for c in configs if c.get("is_active")]
     results = []
     for config in active:

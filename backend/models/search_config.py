@@ -10,8 +10,10 @@ class SearchConfigCreate(BaseModel):
     job_type: str | None = None
     is_remote: bool = False
     sites: str = "indeed,linkedin"
-    results_wanted: int = 25
-    hours_old: int = 72
+    results_wanted: int = 120
+    hours_old: int = 500
+    profile_id: int | None = None
+    experience_level: str | None = None
 
 
 class SearchConfigRead(BaseModel):
@@ -46,6 +48,7 @@ class SearchConfigUpdate(BaseModel):
     hours_old: int | None = None
     is_active: bool | None = None
     schedule_interval_hours: float | None = None
+    experience_level: str | None = None
 
 
 class ScanTrigger(BaseModel):

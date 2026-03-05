@@ -2,15 +2,20 @@ import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Briefcase, Search, FileText,
   BarChart3, Settings, PanelLeftClose, PanelLeft,
+  GitBranch, Users, Target,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/stores/ui-store'
+import { ProfileSwitcher } from './profile-switcher'
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/jobs', icon: Briefcase, label: 'Jobs' },
   { to: '/search-configs', icon: Search, label: 'Search' },
   { to: '/resume', icon: FileText, label: 'Resume' },
+  { to: '/pipeline', icon: GitBranch, label: 'Pipeline' },
+  { to: '/contacts', icon: Users, label: 'Contacts' },
+  { to: '/skills-gap', icon: Target, label: 'Skills Gap' },
   { to: '/analytics', icon: BarChart3, label: 'Analytics' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
@@ -69,6 +74,10 @@ export function Sidebar({ newJobCount }: { newJobCount?: number }) {
           </NavLink>
         ))}
       </nav>
+
+      <div className="border-t px-2 py-2">
+        <ProfileSwitcher />
+      </div>
     </aside>
   )
 }

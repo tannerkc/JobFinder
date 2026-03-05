@@ -1,25 +1,28 @@
 import { useState } from 'react'
-import { Plus, Play, Trash2, Clock } from 'lucide-react'
+import { Plus, Play, Trash2, Clock, Pencil } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ListSkeleton } from '@/components/shared/loading-skeleton'
 import { SearchConfigForm } from '@/components/search/search-config-form'
 import {
-  useSearchConfigs, useCreateSearchConfig, useDeleteSearchConfig,
+  useSearchConfigs, useCreateSearchConfig, useDeleteSearchConfig, useUpdateSearchConfig,
 } from '@/hooks/use-search-configs'
 import { useTriggerScan, useScanHistory } from '@/hooks/use-scans'
 import { formatDate, formatLocationSummary } from '@/lib/utils'
-import type { SearchConfigCreate, ScanHistory } from '@/types/search-config'
+import type { SearchConfig, SearchConfigCreate, ScanHistory } from '@/types/search-config'
 
 export default function SearchConfigsPage() {
   const { data, isLoading } = useSearchConfigs()
   const { data: historyData } = useScanHistory()
   const createConfig = useCreateSearchConfig()
+  const updateConfig = useUpdateSearchConfig()
   const deleteConfig = useDeleteSearchConfig()
   const triggerScan = useTriggerScan()
   const [showForm, setShowForm] = useState(false)
+  const [editingConfig, setEditingConfig] = useState<SearchConfig | null>(null)
   const [deleteId, setDeleteId] = useState<number | null>(null)
+  const [deleteWithJobs, setDeleteWithJobs] = useState(false)
 
   const configs = data?.data || []
   const history = (historyData?.data || []) as ScanHistory[]
@@ -28,13 +31,18 @@ export default function SearchConfigsPage() {
     createConfig.mutate(data, { onSuccess: () => setShowForm(false) })
   }
 
+  const handleEdit = (data: SearchConfigCreate) => {
+    if (!editingConfig) return
+    updateConfig.mutate({ id: editingConfig.id, ...data }, { onSuccess: () => setEditingConfig(null) })
+  }
+
   return (
     <PageWrapper
       title="Search Configs"
       description="Manage your job search profiles"
       actions={
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => { setShowForm(!showForm); setEditingConfig(null) }}
           className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <Plus className="h-4 w-4" /> New Config
@@ -48,6 +56,24 @@ export default function SearchConfigsPage() {
             onSubmit={handleCreate}
             isLoading={createConfig.isPending}
             onCancel={() => setShowForm(false)}
+          />
+        </div>
+      )}
+
+      {editingConfig && (
+        <div className="mb-6 rounded-lg border bg-card p-6">
+          <h3 className="font-semibold mb-4">Edit Search Config</h3>
+          <SearchConfigForm
+            onSubmit={handleEdit}
+            isLoading={updateConfig.isPending}
+            onCancel={() => setEditingConfig(null)}
+            initialData={{
+              ...editingConfig,
+              location: editingConfig.location ?? undefined,
+              state: editingConfig.state ?? undefined,
+              job_type: editingConfig.job_type ?? undefined,
+              experience_level: editingConfig.experience_level ?? undefined,
+            }}
           />
         </div>
       )}
@@ -99,6 +125,12 @@ export default function SearchConfigsPage() {
                     <Play className="h-3.5 w-3.5" /> Scan
                   </button>
                   <button
+                    onClick={() => { setEditingConfig(config); setShowForm(false) }}
+                    className="p-2 rounded-md hover:bg-accent text-muted-foreground"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
                     onClick={() => setDeleteId(config.id)}
                     className="p-2 rounded-md hover:bg-destructive/10 text-destructive"
                   >
@@ -147,15 +179,26 @@ export default function SearchConfigsPage() {
       <ConfirmDialog
         open={deleteId !== null}
         title="Delete Search Config"
-        description="This will permanently delete this search config. Jobs from previous scans will be kept."
+        description="This will permanently delete this search config and its scan history."
         confirmLabel="Delete"
         variant="destructive"
         onConfirm={() => {
-          if (deleteId) deleteConfig.mutate(deleteId)
+          if (deleteId) deleteConfig.mutate({ id: deleteId, cascade: deleteWithJobs })
           setDeleteId(null)
+          setDeleteWithJobs(false)
         }}
-        onCancel={() => setDeleteId(null)}
-      />
+        onCancel={() => { setDeleteId(null); setDeleteWithJobs(false) }}
+      >
+        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={deleteWithJobs}
+            onChange={(e) => setDeleteWithJobs(e.target.checked)}
+            className="rounded border-input"
+          />
+          Also delete all jobs found by this config
+        </label>
+      </ConfirmDialog>
     </PageWrapper>
   )
 }

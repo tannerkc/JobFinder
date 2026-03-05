@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api-client'
+import { useProfileStore } from '@/stores/profile-store'
 import type { ScanResult, ScanHistory } from '@/types/search-config'
 
 export function useTriggerScan() {
@@ -17,8 +18,14 @@ export function useTriggerScan() {
 
 export function useTriggerAllScans() {
   const qc = useQueryClient()
+  const activeProfileId = useProfileStore((s) => s.activeProfileId)
   return useMutation({
-    mutationFn: () => api.post<ScanResult[]>('/scans/trigger-all'),
+    mutationFn: () => {
+      const url = activeProfileId !== null
+        ? `/scans/trigger-all?profile_id=${activeProfileId}`
+        : '/scans/trigger-all'
+      return api.post<ScanResult[]>(url)
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['jobs'] })
       qc.invalidateQueries({ queryKey: ['scan-history'] })

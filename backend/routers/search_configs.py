@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from backend.database import get_db
 from backend.models.response import ApiResponse
@@ -17,9 +17,9 @@ async def create_config(body: SearchConfigCreate):
 
 
 @router.get("/search-configs")
-async def list_configs():
+async def list_configs(profile_id: int | None = Query(None)):
     async with get_db() as db:
-        configs = await configs_repo.get_all(db)
+        configs = await configs_repo.get_all(db, profile_id=profile_id)
     return ApiResponse.ok(data=configs)
 
 
@@ -33,9 +33,9 @@ async def update_config(config_id: int, body: SearchConfigUpdate):
 
 
 @router.delete("/search-configs/{config_id}")
-async def delete_config(config_id: int):
+async def delete_config(config_id: int, cascade: bool = False):
     async with get_db() as db:
-        ok = await configs_repo.delete(db, config_id)
+        ok = await configs_repo.delete(db, config_id, cascade=cascade)
         if not ok:
             raise NotFoundError("SearchConfig", config_id)
     return ApiResponse.ok(data={"deleted": True})

@@ -27,6 +27,9 @@ export interface Job {
   keyword_score?: number | null
   match_suggestions?: string | null
   notes?: JobNote[]
+  timeline?: import('./timeline').StageTransition[]
+  contacts?: import('./contact').Contact[]
+  contact_count?: number
 }
 
 export interface JobNote {
@@ -53,4 +56,5 @@ export interface JobFilters {
   sort_by: string
   sort_order: string
   search_config_id?: number
+  profile_id?: number
 }

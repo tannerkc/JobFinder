@@ -1,8 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api-client'
+import { useProfileStore } from '@/stores/profile-store'
 import type { Job, JobFilters, JobNote } from '@/types/job'
 
 export function useJobs(filters: JobFilters) {
+  const activeProfileId = useProfileStore((s) => s.activeProfileId)
+
   const params = new URLSearchParams()
   params.set('page', String(filters.page))
   params.set('per_page', String(filters.per_page))
@@ -17,10 +20,12 @@ export function useJobs(filters: JobFilters) {
   if (filters.bookmarked !== undefined) params.set('bookmarked', String(filters.bookmarked))
   if (filters.min_match_score !== undefined) params.set('min_match_score', String(filters.min_match_score))
   if (filters.search_config_id !== undefined) params.set('search_config_id', String(filters.search_config_id))
+  if (activeProfileId !== null) params.set('profile_id', String(activeProfileId))
 
   return useQuery({
-    queryKey: ['jobs', filters],
+    queryKey: ['jobs', filters, activeProfileId],
     queryFn: () => api.get<Job[]>(`/jobs?${params.toString()}`),
+    enabled: activeProfileId !== null,
   })
 }
 
@@ -62,6 +67,14 @@ export function useAddNote() {
     mutationFn: ({ jobId, content }: { jobId: string; content: string }) =>
       api.post<JobNote>(`/jobs/${jobId}/notes`, { content }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['job'] }),
+  })
+}
+
+export function useClearOrphanedJobs() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.delete<{ deleted: number }>('/jobs/orphaned'),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['jobs'] }),
   })
 }
 

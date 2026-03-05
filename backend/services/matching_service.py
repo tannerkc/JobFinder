@@ -75,14 +75,14 @@ def compute_match(
     }
 
 
-async def compute_matches_for_jobs(job_ids: list[str] | None = None) -> int:
+async def compute_matches_for_jobs(job_ids: list[str] | None = None, profile_id: int | None = None) -> int:
     """Compute match scores for jobs against the active resume.
 
     If job_ids is provided, only scores those jobs. Otherwise scores all
     jobs with descriptions. Silently returns 0 if no active resume exists.
     """
     async with get_db() as db:
-        resume = await resumes_repo.get_active(db)
+        resume = await resumes_repo.get_active(db, profile_id=profile_id)
         if not resume:
             logger.debug("No active resume — skipping match computation")
             return 0

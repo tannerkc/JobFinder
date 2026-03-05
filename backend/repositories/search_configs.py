@@ -8,8 +8,8 @@ async def create(db: aiosqlite.Connection, data: dict) -> dict:
     cursor = await db.execute(
         """INSERT INTO search_configs
         (name, search_term, location, state, distance_miles, job_type, is_remote,
-         sites, results_wanted, hours_old, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+         sites, results_wanted, hours_old, created_at, updated_at, profile_id, experience_level)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         [
             data["name"], data["search_term"], data.get("location"),
             data.get("state"), data.get("distance_miles", 50),
@@ -17,14 +17,22 @@ async def create(db: aiosqlite.Connection, data: dict) -> dict:
             data.get("sites", "indeed,linkedin"),
             data.get("results_wanted", 25), data.get("hours_old", 72),
             now, now,
+            data.get("profile_id"),
+            data.get("experience_level"),
         ],
     )
     await db.commit()
     return await get_by_id(db, cursor.lastrowid)
 
 
-async def get_all(db: aiosqlite.Connection) -> list[dict]:
-    cursor = await db.execute("SELECT * FROM search_configs ORDER BY created_at DESC")
+async def get_all(db: aiosqlite.Connection, profile_id: int | None = None) -> list[dict]:
+    if profile_id is not None:
+        cursor = await db.execute(
+            "SELECT * FROM search_configs WHERE profile_id = ? ORDER BY created_at DESC",
+            [profile_id],
+        )
+    else:
+        cursor = await db.execute("SELECT * FROM search_configs ORDER BY created_at DESC")
     rows = await cursor.fetchall()
     return [dict(r) for r in rows]
 
@@ -60,7 +68,12 @@ async def update(db: aiosqlite.Connection, config_id: int, data: dict) -> dict |
     return await get_by_id(db, config_id)
 
 
-async def delete(db: aiosqlite.Connection, config_id: int) -> bool:
+async def delete(db: aiosqlite.Connection, config_id: int, cascade: bool = False) -> bool:
+    if cascade:
+        await db.execute("DELETE FROM jobs WHERE search_config_id = ?", [config_id])
+    else:
+        await db.execute("UPDATE jobs SET search_config_id = NULL WHERE search_config_id = ?", [config_id])
+    await db.execute("DELETE FROM scan_history WHERE search_config_id = ?", [config_id])
     cursor = await db.execute("DELETE FROM search_configs WHERE id = ?", [config_id])
     await db.commit()
     return cursor.rowcount > 0

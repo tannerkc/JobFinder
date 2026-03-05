@@ -1,11 +1,19 @@
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { Skeleton } from '@/components/shared/loading-skeleton'
 import { useAnalyticsOverview } from '@/hooks/use-analytics'
+import { usePipelineSummary } from '@/hooks/use-timeline'
+import { useSkillDemand } from '@/hooks/use-skills-gap'
+import { PIPELINE_STAGE_LABELS, PIPELINE_STAGE_COLORS } from '@/lib/constants'
 import { Briefcase, Eye, Send, Bookmark } from 'lucide-react'
 
 export default function AnalyticsPage() {
   const { data, isLoading } = useAnalyticsOverview()
+  const { data: pipelineData } = usePipelineSummary()
+  const { data: skillsData } = useSkillDemand(undefined, 10)
   const stats = data?.data
+  const pipelineStages = pipelineData?.data || []
+  const topSkills = skillsData?.data?.skills || []
+  const totalSkillJobs = skillsData?.data?.total_jobs || 1
 
   if (isLoading) {
     return (
@@ -95,6 +103,55 @@ export default function AnalyticsPage() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No data yet.</p>
+          )}
+        </div>
+      </div>
+
+      {/* Pipeline funnel + Skills overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div className="rounded-lg border bg-card p-6">
+          <h3 className="font-semibold mb-4">Pipeline Funnel</h3>
+          {pipelineStages.length > 0 ? (
+            <div className="space-y-3">
+              {pipelineStages.map((s) => (
+                <div key={s.stage} className="flex items-center gap-3">
+                  <span className={`text-xs font-medium w-28 truncate rounded px-1.5 py-0.5 ${PIPELINE_STAGE_COLORS[s.stage] || ''}`}>
+                    {PIPELINE_STAGE_LABELS[s.stage] || s.stage}
+                  </span>
+                  <div className="flex-1 h-4 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(s.count / Math.max(...pipelineStages.map((p) => p.count), 1)) * 100}%` }}
+                    />
+                  </div>
+                  <span className="text-sm font-medium w-8 text-right">{s.count}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No pipeline data yet. Add stages to jobs to track your pipeline.</p>
+          )}
+        </div>
+
+        <div className="rounded-lg border bg-card p-6">
+          <h3 className="font-semibold mb-4">Top Skills in Demand</h3>
+          {topSkills.length > 0 ? (
+            <div className="space-y-3">
+              {topSkills.map((s) => (
+                <div key={s.skill} className="flex items-center gap-3">
+                  <span className="text-sm w-28 truncate">{s.skill}</span>
+                  <div className="flex-1 h-4 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-violet-500"
+                      style={{ width: `${(s.job_count / totalSkillJobs) * 100}%` }}
+                    />
+                  </div>
+                  <span className="text-sm font-medium w-8 text-right">{s.job_count}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No skills data yet. Extract skills from job descriptions first.</p>
           )}
         </div>
       </div>

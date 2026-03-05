@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from backend.database import get_db
 from backend.models.match import ComputeMatchRequest
@@ -15,14 +15,14 @@ router = APIRouter()
 
 
 @router.post("/matches/compute")
-async def compute_matches(body: ComputeMatchRequest | None = None):
+async def compute_matches(body: ComputeMatchRequest | None = None, profile_id: int | None = Query(None)):
     async with get_db() as db:
-        resume = await resumes_repo.get_active(db)
+        resume = await resumes_repo.get_active(db, profile_id=profile_id)
         if not resume:
             raise ValidationError("No active resume. Upload a resume first.")
 
     job_ids = body.job_ids if body else None
-    computed = await compute_matches_for_jobs(job_ids)
+    computed = await compute_matches_for_jobs(job_ids, profile_id=profile_id)
     return ApiResponse.ok(data={"computed": computed})
 
 

@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 SKILLS_PATH = Path(__file__).parent.parent / "data" / "skills_taxonomy.json"
 _skills_cache: list[str] | None = None
+_taxonomy_cache: dict[str, list[str]] | None = None
 
 
 def _load_skills() -> list[str]:
@@ -23,6 +24,14 @@ def _load_skills() -> list[str]:
         for category_skills in taxonomy.values():
             _skills_cache.extend(category_skills)
     return _skills_cache
+
+
+def _load_taxonomy() -> dict[str, list[str]]:
+    global _taxonomy_cache
+    if _taxonomy_cache is None:
+        with open(SKILLS_PATH) as f:
+            _taxonomy_cache = json.load(f)
+    return _taxonomy_cache
 
 
 def extract_text_from_pdf(file_path: str) -> str:
@@ -68,6 +77,34 @@ def extract_skills(text: str) -> list[str]:
             if skill.lower() in text_lower:
                 found.append(skill)
     return sorted(set(found))
+
+
+def extract_skills_with_categories(text: str) -> list[dict]:
+    """Match skills from taxonomy against text, returning skill + category.
+
+    Returns list of {"skill": "React", "category": "frameworks"}.
+    """
+    taxonomy = _load_taxonomy()
+    text_lower = text.lower()
+    found = []
+    seen = set()
+
+    for category, skills in taxonomy.items():
+        for skill in skills:
+            key = skill.lower()
+            if key in seen:
+                continue
+            if len(skill) <= 3:
+                pattern = r'\b' + re.escape(skill) + r'\b'
+                if re.search(pattern, text, re.IGNORECASE):
+                    found.append({"skill": skill, "category": category})
+                    seen.add(key)
+            else:
+                if key in text_lower:
+                    found.append({"skill": skill, "category": category})
+                    seen.add(key)
+
+    return found
 
 
 def extract_email(text: str) -> str | None:
