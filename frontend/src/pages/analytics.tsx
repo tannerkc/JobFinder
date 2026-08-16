@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
   const bySource = stats?.by_source || {}
 
   return (
-    <PageWrapper title="Analytics" description="Job search statistics and trends">
+    <PageWrapper title="Progress" description="Understand your search activity, applications, and momentum">
       {/* Overview cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <AnalyticCard

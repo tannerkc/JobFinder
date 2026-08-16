@@ -58,43 +58,33 @@ export function LocationSelector({ location, state, onChange }: LocationSelector
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium mb-1">Location Scope</label>
+      <div>
+        <p className="text-sm font-bold">Where should we look?</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Leave this nationwide or narrow the search with states and cities.</p>
+      </div>
 
-      {/* Scope toggle */}
       <div className="flex gap-2">
         <button
           type="button"
           onClick={setNationwide}
-          className={`rounded-md h-8 px-3 text-sm border transition-colors ${
+          className={`h-9 rounded-xl border px-3 text-sm font-semibold transition-colors ${
             isNationwide
               ? 'bg-primary text-primary-foreground border-primary'
               : 'border-input hover:bg-accent'
           }`}
         >
-          Nationwide
+          Anywhere in the U.S.
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            // If switching from nationwide, no-op — user will add locations below
-          }}
-          className={`rounded-md h-8 px-3 text-sm border transition-colors ${
-            !isNationwide
-              ? 'bg-primary text-primary-foreground border-primary'
-              : 'border-input hover:bg-accent'
-          }`}
-        >
-          By Location
-        </button>
+        {!isNationwide && <span className="inline-flex items-center rounded-xl bg-primary/10 px-3 text-xs font-bold text-primary">Using selected locations</span>}
       </div>
 
       {/* States section */}
       <div>
-        <label className="block text-xs text-muted-foreground mb-1">States</label>
+        <label className="mb-1.5 block text-xs font-bold text-muted-foreground">Add states</label>
         <select
           value=""
           onChange={(e) => addState(e.target.value)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm w-full"
+          className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
         >
           <option value="">Add a state...</option>
           {availableStates.map((s) => (
@@ -126,20 +116,20 @@ export function LocationSelector({ location, state, onChange }: LocationSelector
 
       {/* Cities section */}
       <div>
-        <label className="block text-xs text-muted-foreground mb-1">Cities</label>
+        <label className="mb-1.5 block text-xs font-bold text-muted-foreground">Add specific cities</label>
         <div className="flex gap-2">
           <input
             value={cityInput}
             onChange={(e) => setCityInput(e.target.value)}
             onKeyDown={handleCityKeyDown}
             placeholder="e.g. Austin, TX"
-            className="flex-1 h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
           />
           <button
             type="button"
             onClick={addCity}
             disabled={!cityInput.trim()}
-            className="rounded-md h-9 px-3 text-sm border border-input hover:bg-accent disabled:opacity-50"
+            className="secondary-button h-10"
           >
             Add
           </button>

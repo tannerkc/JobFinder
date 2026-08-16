@@ -11,7 +11,7 @@ export function PageWrapper({ title, description, actions, children }: PageWrapp
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header title={title} description={description} actions={actions} />
-      <main className="flex-1 p-6">{children}</main>
+      <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   )
 }

@@ -38,20 +38,23 @@ export default function SearchConfigsPage() {
 
   return (
     <PageWrapper
-      title="Search Configs"
-      description="Manage your job search profiles"
+      title="Job searches"
+      description="Choose the roles and locations JobFinder should check for you"
       actions={
         <button
           onClick={() => { setShowForm(!showForm); setEditingConfig(null) }}
-          className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="primary-button"
+          aria-label="New search"
         >
-          <Plus className="h-4 w-4" /> New Config
+          <Plus className="h-4 w-4" /> <span className="hidden sm:inline">New search</span>
         </button>
       }
     >
       {showForm && (
-        <div className="mb-6 rounded-lg border bg-card p-6">
-          <h3 className="font-semibold mb-4">Create Search Config</h3>
+        <div className="mb-6 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
+          <p className="section-kicker">Find the right roles</p>
+          <h2 className="section-title mb-1">Create a job search</h2>
+          <p className="mb-6 text-sm text-muted-foreground">Start with a title and location. You can refine the details later.</p>
           <SearchConfigForm
             onSubmit={handleCreate}
             isLoading={createConfig.isPending}
@@ -61,8 +64,9 @@ export default function SearchConfigsPage() {
       )}
 
       {editingConfig && (
-        <div className="mb-6 rounded-lg border bg-card p-6">
-          <h3 className="font-semibold mb-4">Edit Search Config</h3>
+        <div className="mb-6 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
+          <p className="section-kicker">Search preferences</p>
+          <h2 className="section-title mb-6">Edit {editingConfig.name}</h2>
           <SearchConfigForm
             onSubmit={handleEdit}
             isLoading={updateConfig.isPending}
@@ -80,24 +84,24 @@ export default function SearchConfigsPage() {
 
       {isLoading ? (
         <ListSkeleton count={3} />
-      ) : configs.length === 0 ? (
+      ) : configs.length === 0 && !showForm ? (
         <EmptyState
           icon={<Plus className="h-12 w-12" />}
-          title="No search configs"
-          description="Create a search config to start finding jobs."
+          title="Tell JobFinder what to look for"
+          description="Create one search for each kind of role you want to explore. You can run it immediately or let it repeat on a schedule."
           action={
             <button
               onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="primary-button"
             >
-              <Plus className="h-4 w-4" /> Create Config
+              <Plus className="h-4 w-4" /> Create your first search
             </button>
           }
         />
-      ) : (
+      ) : configs.length > 0 ? (
         <div className="space-y-3">
           {configs.map((config) => (
-            <div key={config.id} className="rounded-lg border bg-card p-4">
+            <div key={config.id} className="rounded-2xl border bg-card p-5 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-semibold">{config.name}</h3>
@@ -106,8 +110,8 @@ export default function SearchConfigsPage() {
                     {config.is_remote && ' (Remote)'}
                   </p>
                   <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                    <span>Sites: {config.sites}</span>
-                    <span>Results: {config.results_wanted}</span>
+                    <span>Checks {config.sites.split(',').join(', ')}</span>
+                    <span>Up to {config.results_wanted} results</span>
                     {config.schedule_interval_hours > 0 && (
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" /> Every {config.schedule_interval_hours}h
@@ -122,7 +126,7 @@ export default function SearchConfigsPage() {
                     disabled={triggerScan.isPending}
                     className="inline-flex items-center gap-1 rounded-md text-sm h-8 px-3 border border-input hover:bg-accent disabled:opacity-50"
                   >
-                    <Play className="h-3.5 w-3.5" /> Scan
+                    <Play className="h-3.5 w-3.5" /> Find jobs
                   </button>
                   <button
                     onClick={() => { setEditingConfig(config); setShowForm(false) }}
@@ -141,17 +145,17 @@ export default function SearchConfigsPage() {
             </div>
           ))}
         </div>
-      )}
+      ) : null}
 
       {/* Scan History */}
       {history.length > 0 && (
         <div className="mt-8">
-          <h3 className="font-semibold mb-3">Recent Scans</h3>
-          <div className="rounded-lg border overflow-hidden">
+          <h3 className="font-semibold mb-3">Recent search runs</h3>
+          <div className="overflow-x-auto rounded-2xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted">
                 <tr>
-                  <th className="text-left p-3 font-medium">Config</th>
+                  <th className="text-left p-3 font-medium">Search</th>
                   <th className="text-left p-3 font-medium">Type</th>
                   <th className="text-left p-3 font-medium">Status</th>
                   <th className="text-left p-3 font-medium">Found</th>
@@ -178,8 +182,8 @@ export default function SearchConfigsPage() {
 
       <ConfirmDialog
         open={deleteId !== null}
-        title="Delete Search Config"
-        description="This will permanently delete this search config and its scan history."
+        title="Delete job search"
+        description="This permanently deletes the search and its run history."
         confirmLabel="Delete"
         variant="destructive"
         onConfirm={() => {
@@ -196,7 +200,7 @@ export default function SearchConfigsPage() {
             onChange={(e) => setDeleteWithJobs(e.target.checked)}
             className="rounded border-input"
           />
-          Also delete all jobs found by this config
+          Also delete all jobs found by this search
         </label>
       </ConfirmDialog>
     </PageWrapper>

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/sidebar'
+import { Walkthrough } from '@/components/onboarding/walkthrough'
 import { useUIStore } from '@/stores/ui-store'
 import { useJobs } from '@/hooks/use-jobs'
 import { useProfiles } from '@/hooks/use-profiles'
@@ -36,9 +37,9 @@ function AppLayout() {
   }, [theme])
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-background">
       <Sidebar newJobCount={newJobCount} />
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/jobs" element={<JobsPage />} />
@@ -52,6 +53,7 @@ function AppLayout() {
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </div>
+      <Walkthrough />
     </div>
   )
 }

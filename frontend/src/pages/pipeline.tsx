@@ -74,7 +74,7 @@ export default function PipelinePage() {
 
   if (summaryLoading) {
     return (
-      <PageWrapper title="Pipeline">
+      <PageWrapper title="Applications">
         <div className="flex gap-4 overflow-x-auto pb-4">
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton key={i} className="h-64 min-w-[220px] rounded-lg" />
@@ -86,14 +86,15 @@ export default function PipelinePage() {
 
   return (
     <PageWrapper
-      title="Pipeline"
-      description="Track your applications through interview stages"
+      title="Applications"
+      description="See where every application stands and what needs a follow-up"
       actions={
         <Link
           to="/jobs?status=applied"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          aria-label="Review applied jobs"
         >
-          View Applied Jobs <ExternalLink className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Review applied jobs</span> <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       }
     >
@@ -112,7 +113,7 @@ export default function PipelinePage() {
         <div className="mt-4 rounded-lg border bg-card p-8 text-center">
           <GitBranch className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">
-            No pipeline stages yet. Visit a job detail page and add stages to track your application progress.
+            No applications to track yet. Open a job match, mark it Applied, then add the next interview or follow-up stage.
           </p>
         </div>
       )}

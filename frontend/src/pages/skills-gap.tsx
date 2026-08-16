@@ -21,28 +21,29 @@ export default function SkillsGapPage() {
 
   return (
     <PageWrapper
-      title="Skills Gap Analysis"
-      description="Compare your resume skills against job market demand"
+      title="Skill insights"
+      description="See which skills appear most often in the roles you want"
       actions={
         <button
           onClick={() => triggerExtraction.mutate(configId)}
           disabled={triggerExtraction.isPending}
           className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          aria-label="Analyze job skills"
         >
           <RefreshCw className={`h-4 w-4 ${triggerExtraction.isPending ? 'animate-spin' : ''}`} />
-          Extract Skills
+          <span className="hidden sm:inline">Analyze job skills</span>
         </button>
       }
     >
       {/* Config selector */}
       <div className="flex items-center gap-3 mb-6">
-        <label className="text-sm font-medium text-muted-foreground">Filter by search config:</label>
+        <label className="text-sm font-medium text-muted-foreground">Show jobs from:</label>
         <select
           value={configId || ''}
           onChange={(e) => setConfigId(e.target.value ? Number(e.target.value) : undefined)}
           className="h-9 rounded-md border border-input bg-background px-3 text-sm"
         >
-          <option value="">All configs</option>
+          <option value="">All job searches</option>
           {configs.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
@@ -61,7 +62,7 @@ export default function SkillsGapPage() {
         <div className="rounded-lg border bg-card p-8 text-center">
           <Target className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">
-            No skills data yet. Upload a resume, scan for jobs, then click "Extract Skills" to analyze the market.
+            Skill insights need two things first: an active resume and some job matches. Then choose “Analyze job skills.”
           </p>
         </div>
       ) : (

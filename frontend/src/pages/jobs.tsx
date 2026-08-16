@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Search, Trash2 } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { JobFilters } from '@/components/jobs/job-filters'
 import { JobList } from '@/components/jobs/job-list'
@@ -51,15 +52,12 @@ export default function JobsPage() {
 
   return (
     <PageWrapper
-      title="Jobs"
-      description={`${total} job${total !== 1 ? 's' : ''} found`}
+      title="Job matches"
+      description={`${total} role${total !== 1 ? 's' : ''} found · Review, save, or move each one forward`}
       actions={
-        <button
-          onClick={() => setShowClearConfirm(true)}
-          className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 border border-input hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
-        >
-          <Trash2 className="h-4 w-4" /> Clear orphaned jobs
-        </button>
+        <Link to="/search-configs" className="secondary-button h-9" aria-label="Edit job searches">
+          <Search className="h-4 w-4" /> <span className="hidden sm:inline">Edit searches</span>
+        </Link>
       }
     >
       <div className="space-y-4">
@@ -71,13 +69,26 @@ export default function JobsPage() {
           totalPages={totalPages}
           onPageChange={(page) => setFilters({ page })}
         />
+
+        <details className="ml-auto w-fit text-right">
+          <summary className="text-xs font-medium text-muted-foreground hover:text-foreground">Job list maintenance</summary>
+          <div className="mt-2 rounded-xl border bg-card p-3 text-left shadow-sm">
+            <p className="max-w-sm text-xs leading-5 text-muted-foreground">Remove jobs left behind by a deleted search. Bookmarked jobs are always kept.</p>
+            <button
+              onClick={() => setShowClearConfirm(true)}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-destructive hover:underline"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Remove unlinked jobs
+            </button>
+          </div>
+        </details>
       </div>
 
       <ConfirmDialog
         open={showClearConfirm}
-        title="Clear orphaned jobs"
-        description="This will delete all jobs that are no longer linked to a search config. Bookmarked jobs will be kept."
-        confirmLabel="Clear"
+        title="Remove unlinked jobs"
+        description="This deletes jobs whose original search no longer exists. Bookmarked jobs will be kept."
+        confirmLabel="Remove jobs"
         variant="destructive"
         onConfirm={() => {
           clearOrphaned.mutate()

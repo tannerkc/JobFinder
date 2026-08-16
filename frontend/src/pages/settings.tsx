@@ -221,10 +221,10 @@ function ProfilesSection() {
 }
 
 export default function SettingsPage() {
-  const { theme, toggleTheme } = useUIStore()
+  const { theme, toggleTheme, openWalkthrough } = useUIStore()
 
   return (
-    <PageWrapper title="Settings" description="Configure your JobFinder preferences">
+    <PageWrapper title="Settings" description="Manage profiles, appearance, and help">
       <div className="max-w-2xl space-y-6">
         {/* Profiles */}
         <ProfilesSection />
@@ -244,6 +244,17 @@ export default function SettingsPage() {
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             </button>
+          </div>
+        </div>
+
+        <div className="rounded-lg border bg-card p-6">
+          <h3 className="font-semibold mb-4">Help</h3>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium">JobFinder walkthrough</p>
+              <p className="text-xs text-muted-foreground">Review the five-step job-search route at any time.</p>
+            </div>
+            <button onClick={openWalkthrough} className="secondary-button">Open guide</button>
           </div>
         </div>
 

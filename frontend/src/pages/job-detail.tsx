@@ -65,8 +65,9 @@ export default function JobDetailPage() {
         <Link
           to="/jobs"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          aria-label="Back to job matches"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Back to matches</span>
         </Link>
       }
     >

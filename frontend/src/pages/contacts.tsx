@@ -36,20 +36,21 @@ export default function ContactsPage() {
 
   return (
     <PageWrapper
-      title="Contacts"
-      description="Track your networking connections"
+      title="People"
+      description="Keep recruiters, referrals, and hiring contacts connected to your search"
       actions={
         <button
           onClick={() => setShowForm(true)}
           className="inline-flex items-center gap-2 rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
+          aria-label="Add person"
         >
-          <Plus className="h-4 w-4" /> Add Contact
+          <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Add person</span>
         </button>
       }
     >
       {showForm && (
         <div className="rounded-lg border bg-card p-6 mb-6">
-          <h3 className="font-semibold mb-4">New Contact</h3>
+          <h3 className="font-semibold mb-4">Add someone to your network</h3>
           <ContactForm
             onSubmit={handleCreate}
             isLoading={createContact.isPending}
@@ -67,7 +68,7 @@ export default function ContactsPage() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search contacts..."
+              placeholder="Search people..."
               className="h-9 rounded-md border border-input bg-background pl-8 pr-3 text-sm w-56"
             />
           </div>
@@ -124,7 +125,7 @@ export default function ContactsPage() {
         <div className="rounded-lg border bg-card p-8 text-center">
           <Users className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">
-            No contacts yet. Add your first networking contact to start tracking your connections.
+            No people saved yet. Add a recruiter, referral, or hiring contact when you start a conversation.
           </p>
         </div>
       )}

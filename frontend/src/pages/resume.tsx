@@ -49,7 +49,7 @@ export default function ResumePage() {
   }
 
   return (
-    <PageWrapper title="Resume" description="Upload and manage your resumes">
+    <PageWrapper title="Your resume" description="Choose the resume JobFinder uses to score and explain job matches">
       {/* Upload area */}
       <div
         onDragOver={(e) => e.preventDefault()}
@@ -58,9 +58,9 @@ export default function ResumePage() {
       >
         <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
         <p className="text-sm text-muted-foreground mb-2">
-          Drag and drop a PDF or DOCX file, or{' '}
+          Drop a PDF or DOCX here, or{' '}
           <label className="text-primary hover:underline cursor-pointer">
-            browse
+            choose a file
             <input
               type="file"
               accept=".pdf,.docx"
@@ -79,8 +79,8 @@ export default function ResumePage() {
       ) : resumes.length === 0 ? (
         <EmptyState
           icon={<FileText className="h-12 w-12" />}
-          title="No resumes uploaded"
-          description="Upload a PDF or DOCX resume to enable job matching."
+          title="Add a resume to unlock match scores"
+          description="JobFinder reads the skills and experience in your resume, then compares them with every role it finds."
         />
       ) : (
         <div className="space-y-4">
@@ -141,7 +141,7 @@ export default function ResumePage() {
                             onClick={() => activate.mutate(resume.id)}
                             className="rounded-md h-8 px-3 text-xs border border-input hover:bg-accent"
                           >
-                            Set Active
+                            Use for matching
                           </button>
                         )}
                         {otherProfiles.length > 0 && (
