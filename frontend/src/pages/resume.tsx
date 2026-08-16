@@ -93,7 +93,7 @@ export default function ResumePage() {
                     <div className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-muted-foreground" />
                       <h3 className="font-semibold">{resume.filename}</h3>
-                      {resume.is_active && (
+                      {Boolean(resume.is_active) && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 text-xs px-2 py-0.5">
                           <Check className="h-3 w-3" /> Active
                         </span>
@@ -136,7 +136,7 @@ export default function ResumePage() {
                       </>
                     ) : (
                       <>
-                        {!resume.is_active && (
+                        {!Boolean(resume.is_active) && (
                           <button
                             onClick={() => activate.mutate(resume.id)}
                             className="rounded-md h-8 px-3 text-xs border border-input hover:bg-accent"

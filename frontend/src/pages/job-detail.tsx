@@ -86,7 +86,7 @@ export default function JobDetailPage() {
                     <MapPin className="h-4 w-4" /> {location}
                   </span>
                 )}
-                {job.is_remote && (
+                {Boolean(job.is_remote) && (
                   <span className="inline-flex items-center gap-1 text-blue-600">
                     <MapPin className="h-4 w-4" /> Remote
                   </span>

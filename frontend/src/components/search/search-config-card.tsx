@@ -17,7 +17,7 @@ export function SearchConfigCard({ config, onScan, onDelete, scanPending }: Sear
           <h3 className="font-semibold">{config.name}</h3>
           <p className="text-sm text-muted-foreground mt-1">
             "{config.search_term}" in {formatLocationSummary(config.location, config.state)}
-            {config.is_remote && ' (Remote)'}
+            {Boolean(config.is_remote) && ' (Remote)'}
           </p>
           <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
             <span>Sites: {config.sites}</span>

@@ -40,10 +40,10 @@ export function JobCard({ job }: { job: Job }) {
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" />
                 {location}
-                {job.is_remote && ' (Remote)'}
+                {Boolean(job.is_remote) && ' (Remote)'}
               </span>
             )}
-            {!location && job.is_remote && (
+            {!location && Boolean(job.is_remote) && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" />
                 Remote
